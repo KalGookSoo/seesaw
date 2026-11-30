@@ -14,7 +14,7 @@
 | `ROLE_USER` | 사이트 | 해당 사이트의 일반 이용자 |
 | `ROLE_ANONYMOUS` | 비로그인 | 카테고리 공개 정책에 따른 비인증 이용자 |
 
-전역 관리자는 목표 모델인 `tb_system_administrator`로 식별하고, MANAGER·STAFF·USER는 `tb_role_mapping`의 사용자·사이트·역할 관계로 식별한다. 실제 DB·코드 마이그레이션은 별도다. 기존 사이트별 `ROLE_ADMIN`의 존재만으로 전역 관리자에 자동 승격하지 않는다.
+전역 관리자는 목표 모델인 `tb_system_administrator`로 식별하고, MANAGER·STAFF·USER는 `tb_role_mapping`의 사용자·사이트·역할 관계로 식별한다. DB 테이블과 초기 관리자는 개발·운영 환경에 반영했다는 운영자 확인을 받았다. 조회 기능을 추가하되 기존 API 인가와 JWT에 대한 적용 및 데이터 이전은 별도 작업이다. 기존 사이트별 `ROLE_ADMIN`의 존재만으로 전역 관리자에 자동 승격하지 않는다.
 
 ## 행위별 권한 매트릭스
 

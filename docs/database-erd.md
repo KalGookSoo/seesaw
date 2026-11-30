@@ -32,6 +32,7 @@
 | `tb_notification_delivery` | 알림 전달 기록 | 인앱·웹 푸시·이메일 전달 상태 |
 | `tb_reply` | 댓글 | 게시글 댓글과 대댓글 |
 | `tb_user` | 계정 | 사용자 계정 |
+| `tb_system_administrator` | 시스템 관리자 | 사이트에 종속되지 않는 전역 최고관리자 계정 |
 | `tb_role_mapping` | 역할 매핑 | 사용자·역할·사이트 매핑 |
 | `tb_vote` | 투표 | 게시글·댓글에 대한 찬성/반대 상태 |
 | `tb_permission` | 권한 | ACL 권한 비트마스크 |
@@ -57,6 +58,14 @@
 - 인증 정보: `password`, `email_id`, `email_domain`
 - 상태 정보: `expired_date`, `locked_date`, `credentials_expired_date`
 - 사용자 정보: `name`, `contact_number`
+
+#### `tb_system_administrator` — 시스템 관리자
+
+- PK: `id`
+- FK: `user_id → tb_user`, `user_id` UNIQUE NOT NULL
+- `BaseEntity`의 감사 필드와 `version`을 사용한다.
+- 개발·운영 환경에 테이블과 초기 계정을 반영했다는 운영자 확인을 받았다. 실제 스키마와 데이터는 별도 검증하지 않았다.
+- 사이트별 `ROLE_ADMIN` 매핑을 자동 승격하지 않는다. 기존 데이터 이전과 토큰·인가 적용은 별도 작업이다.
 
 #### `tb_role` — 역할
 
