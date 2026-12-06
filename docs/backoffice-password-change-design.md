@@ -34,3 +34,11 @@
 ## 후속 결정
 
 새 패스워드의 구체적인 검증 기준, 180일 만료 정책, 패스워드 재발급 시 세션 범위, 기존 토큰 전환과 배포 순서를 확정해야 한다. 계정별 버전 저장 구조와 실제 DB 이행 계획도 구현·운영 환경에 맞춰 검증한다.
+
+## 백오피스 세션 경계
+
+백오피스 인증은 `/api/backoffice/sign-in`, `/api/backoffice/me`, `/api/backoffice/token/refresh`, `/api/backoffice/sign-out` 및 `/api/backoffice/password/change`를 사용한다. 웹 인증 쿠키는 기존 이름을 유지하고 백오피스 쿠키는 `SEESAW_BACKOFFICE_ACCESS_TOKEN`, `SEESAW_BACKOFFICE_REFRESH_TOKEN`을 사용한다. 백오피스 sign-out은 refresh 토큰의 버전을 검증한 뒤 같은 계정의 백오피스 버전을 증가시키고 백오피스 쿠키만 만료한다. 기존 웹 갱신 경로는 WEB 토큰만 허용한다.
+
+백오피스 경로는 설정된 Origin만 허용하며 변경 요청에 `X-Seesaw-Client: backoffice` 헤더가 필요하다. 운영 환경에서 `kr.me.seesaw.backoffice-allowed-origins`와 CORS 허용 목록을 실제 콘솔 출처에 맞게 설정해야 한다. 백오피스 쿠키는 `Secure`, `HttpOnly`, `SameSite=None`이므로 배포 도메인과 브라우저의 교차 사이트 쿠키 정책을 실제 환경에서 확인해야 한다. 콘솔 빌드에는 컨텍스트 경로를 포함한 `VITE_API_BASE_URL`이 필요하다.
+
+기존 `/api/sign-in`은 응답 본문의 토큰을 유지하지만 더 이상 인증 쿠키를 발급하지 않는다. 기존 `/api/token/refresh`는 WEB 토큰만 허용하므로 백오피스 클라이언트는 전용 경로로 전환해야 한다. 현재 검증은 서버 통합 테스트와 콘솔 테스트이며 실제 두 앱의 브라우저 동시 로그인 및 PostgreSQL 운영 환경은 별도 확인이 필요하다.
