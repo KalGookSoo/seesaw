@@ -1,4 +1,12 @@
--- PostgreSQL: 로컬 및 운영 DB에 애플리케이션 배포 전에 각각 적용합니다.
--- 기존 행은 0으로 초기화되며, 기존 BACKOFFICE JWT는 재인증이 필요합니다.
-ALTER TABLE tb_user ADD COLUMN backoffice_token_version BIGINT NOT NULL DEFAULT 0;
-COMMENT ON COLUMN tb_user.backoffice_token_version IS '백오피스 JWT 무효화 버전';
+-- PostgreSQL: 백오피스 토큰 상태 테이블. tb_user 변경 없음.
+CREATE TABLE tb_backoffice_token_state (
+    id varchar(36) PRIMARY KEY,
+    user_id varchar(36) NOT NULL UNIQUE REFERENCES tb_user(id) ON DELETE CASCADE,
+    token_version bigint NOT NULL DEFAULT 0,
+    created_by varchar(255), created_ip varchar(45), created_date timestamp,
+    last_modified_by varchar(255), last_modified_ip varchar(45), last_modified_date timestamp,
+    version integer NOT NULL DEFAULT 0
+);
+COMMENT ON TABLE tb_backoffice_token_state IS '백오피스 토큰 상태';
+COMMENT ON COLUMN tb_backoffice_token_state.token_version IS '토큰 무효화 버전';
+-- 기존 계정은 최초 백오피스 sign-in 시 트랜잭션 내에서 상태가 생성됩니다.
