@@ -9,7 +9,7 @@ SELECT id, user_id, site_id, role_id
 FROM tb_role_mapping
 WHERE user_id IS NULL OR site_id IS NULL OR role_id IS NULL;
 
--- 기존 인덱스와 실행 계획을 확인한 뒤 운영자가 별도로 실행한다.
+-- 사용자가 고유 인덱스를 적용했다고 확인했다. 다른 환경에 실행하기 전 현재 인덱스와 중복을 확인한다.
 -- CONCURRENTLY는 트랜잭션 블록 안에서 실행할 수 없다.
 -- CREATE UNIQUE INDEX CONCURRENTLY uq_tb_role_mapping_user_site_role
 --     ON tb_role_mapping (user_id, site_id, role_id);

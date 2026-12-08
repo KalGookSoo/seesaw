@@ -77,7 +77,7 @@
 
 - PK: `id`
 - FK: `user_id → tb_user`, `role_id → tb_role`, `site_id → tb_site`
-- 인덱스: `(role_id)`, `(user_id, site_id)`
+- 인덱스: `(role_id)`, `(user_id, site_id)` 및 `(user_id, site_id, role_id)` 고유 인덱스 `uq_tb_role_mapping_user_site_role`. 고유 인덱스 적용은 사용자로부터 확인받았으며, 환경별 실제 상태는 별도 확인한다. 세 FK 컬럼은 현재 NULL을 허용하므로 NULL 포함 행은 일반 고유 인덱스만으로 완전히 제한되지 않는다.
 
 #### `tb_permission` — 권한
 
