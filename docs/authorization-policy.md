@@ -55,11 +55,13 @@
 | 콘텐츠 읽기 범위 | `kr.me.seesaw.content-access-policy-enabled=true`(기본 `false`)일 때 게시글, 댓글·첨부파일 직접 접근, 통합 검색·좋아요·활동 이력, 일정과 iCal 피드에 카테고리 읽기 권한을 적용한다. 운영 전환은 별도로 진행한다. | #191~#194, #196 |
 | 카테고리 표시 | 카테고리 표시는 권한과 무관하게 노출 여부로만 정한다. 콘솔은 USER·익명 읽기가 모두 꺼진 노출 카테고리에 노출 조정을 권고한다. | #170, #195 |
 
-#177 통합 검증에서 확인한 정책과의 차이(미수정):
+#177 통합 검증에서 확인한 정책과의 차이:
 
-- STAFF의 다른 회원 글·댓글·일정 수정·삭제와 게시글 이동이 구현되지 않았다. 콘텐츠 운영 인가(`hasManagerRoleFor*`)는 MANAGER만 허용한다.
-- 기존 `/api/sites/{id}` 수정·삭제, `/api/categories` 생성·수정·이동·삭제, `/api/permissions`는 토큰 용도를 검사하지 않아 해당 사이트 MANAGER의 웹 토큰으로도 호출된다.
-- 인가 거부(`AuthorizationDeniedException`)는 403이 아니라 401로 응답한다.
+- 해결(#175): STAFF는 소속 사이트의 다른 회원 글·댓글·첨부·일정 수정·삭제와 게시글 이동을 할 수 있다(`isOperatorFor*`). 게시글 이동은 출발·대상 카테고리가 모두 운영 범위여야 한다. 카테고리·권한·사이트 관리는 MANAGER 이상으로 유지한다.
+- 해결(#175): 기존 `/api/sites/{id}` 수정·삭제와 `/api/categories` 생성·수정·이동·삭제는 백오피스 토큰을 요구한다.
+- 미해결: `/api/permissions` 조회·저장은 웹 클라이언트(`seesaw-web-v2`의 `use-category-create-permission`)가 웹 토큰으로 조회하므로 토큰 용도 검사를 보류했다.
+- 미해결: 게시글 내용 수정(`POST /api/articles/{id}`)은 작성자만 가능해 MANAGER·STAFF의 다른 회원 글 수정이 정책과 다르다. STAFF의 새 글·일정 작성은 MANAGER 또는 카테고리 USER 작성 권한 기준이다.
+- 미해결: 인가 거부(`AuthorizationDeniedException`)는 403이 아니라 401로 응답한다.
 
 ## 인가 판단 순서
 
