@@ -6,8 +6,9 @@
 
 - 기준 DDL: `seesaw-web/docs/database/tables-1.8.0.sql`
 - 추가 변경: `tb_event.location_detail` 컬럼 추가 (개발·운영 DB 반영은 사용자 확인)
-- 기준일: 2026-11-25
-- 테이블 수: **26개**
+- 추가 테이블: `tb_system_administrator`, `tb_backoffice_token_state`, `tb_category_authority`, `tb_web_push_subscription` (엔티티와 `docs/sql` 기준, 환경별 반영은 사용자 확인)
+- 기준일: 2026-12-09
+- 테이블 수: **30개**
 - 공통 식별자: 대부분 `VARCHAR(36)` UUID
 - ORM: JPA/Hibernate
 
@@ -25,14 +26,17 @@
 | `tb_menu_role` | 메뉴 역할 매핑 | 메뉴와 역할의 다대다 매핑 |
 | `tb_site` | 사이트 | 멀티 사이트 정보 |
 | `tb_category` | 카테고리 | 사이트별 게시판·콘텐츠 분류 |
+| `tb_category_authority` | 카테고리 이용 권한 | 카테고리별 USER·ANONYMOUS 허용 행위 |
 | `tb_article` | 게시글 | 게시글과 콘텐츠 블록 |
 | `tb_notification` | 알림 | 사용자 인앱 알림 |
 | `tb_notification_preference` | 알림 수신 설정 | 채널별 알림 수신 설정 |
 | `tb_notification_subscription` | 게시판 알림 구독 | 카테고리별 새 글 구독 |
 | `tb_notification_delivery` | 알림 전달 기록 | 인앱·웹 푸시·이메일 전달 상태 |
+| `tb_web_push_subscription` | 웹 푸시 구독 | 사이트·계정별 브라우저 푸시 구독 |
 | `tb_reply` | 댓글 | 게시글 댓글과 대댓글 |
 | `tb_user` | 계정 | 사용자 계정 |
 | `tb_system_administrator` | 시스템 관리자 | 사이트에 종속되지 않는 전역 최고관리자 계정 |
+| `tb_backoffice_token_state` | 백오피스 토큰 상태 | 계정별 백오피스 토큰 무효화 버전 |
 | `tb_role_mapping` | 역할 매핑 | 사용자·역할·사이트 매핑 |
 | `tb_vote` | 투표 | 게시글·댓글에 대한 찬성/반대 상태 |
 | `tb_permission` | 권한 | ACL 권한 비트마스크 |
@@ -66,6 +70,13 @@
 - `BaseEntity`의 감사 필드와 `version`을 사용한다.
 - 개발·운영 환경에 테이블과 초기 계정을 반영했다는 운영자 확인을 받았다. 실제 스키마와 데이터는 별도 검증하지 않았다.
 - 사이트별 `ROLE_ADMIN` 매핑을 자동 승격하지 않는다. 기존 데이터 이전과 토큰·인가 적용은 별도 작업이다.
+
+#### `tb_backoffice_token_state` — 백오피스 토큰 상태
+
+- PK: `id`
+- FK: `user_id → tb_user` UNIQUE NOT NULL (`ON DELETE CASCADE`)
+- `token_version`: 패스워드 변경·세션 종료·MANAGER/STAFF 회수 시 증가하며, 백오피스 토큰의 버전과 요청마다 비교한다.
+- DDL: `docs/sql/backoffice-token-version.sql`
 
 #### `tb_role` — 역할
 
@@ -102,6 +113,7 @@
 - 운영 정보: `address`, `zipcode`, `contact_number`, `distribution_code`, `tags`
 - 노출 설정: `image_exposed`, `search_engine_exposed`
 - 인덱스: `(parent_id)`
+- 삭제: 카테고리가 남아 있으면 거부한다. 삭제 시 서버가 알림 전달 기록·알림·알림 수신 설정·게시판 알림 구독·웹 푸시 구독·역할 매핑을 먼저 삭제한다(#176).
 
 #### `tb_category` — 카테고리
 
@@ -111,6 +123,15 @@
 - 노출 설정: `exposed`, `site_exposed`, `site_exposed_order`
 - `type`: `NONE`, `STATIC_CONTENT`, `BOARD`, `QNA`, `SCHEDULE`, `STORE`, `BUSINESS`
 - 인덱스: `(parent_id)`, `(site_id)`
+
+#### `tb_category_authority` — 카테고리 이용 권한
+
+- PK: `id`
+- FK: `category_id → tb_category` (`ON DELETE CASCADE`)
+- `role_name`, `authority_name`: `ROLE_USER`의 `ARTICLE_READ`·`ARTICLE_CREATE`, `ROLE_ANONYMOUS`의 `ARTICLE_READ`만 허용
+- UNIQUE: `(category_id, role_name, authority_name)`
+- 레코드가 없으면 해당 역할의 권한은 거부한다. 기존 `tb_permission`은 이행하지 않는다.
+- DDL: `docs/sql/category-authority.sql`
 
 #### `tb_menu` — 메뉴
 
@@ -217,6 +238,14 @@
 - 재시도·결과: `attempt_count`, `delivered_at`, `next_attempt_at`, `failure_reason`
 - UNIQUE: `(notification_id, channel)`
 - 인덱스: `(status, next_attempt_at)`
+
+#### `tb_web_push_subscription` — 웹 푸시 구독
+
+- PK: `id`
+- FK: `site_id → tb_site`, `user_id → tb_user`
+- 구독 정보: `endpoint` UNIQUE, `p256dh`, `auth`, `user_agent`
+- 상태: `enabled`, `last_used_at`
+- 인덱스: `(site_id)`, `(user_id)`, `(site_id, user_id)`
 
 ### 5. 캘린더·RFC 컴포넌트
 
