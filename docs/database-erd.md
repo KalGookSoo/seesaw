@@ -39,7 +39,7 @@
 | `tb_backoffice_token_state` | 백오피스 토큰 상태 | 계정별 백오피스 토큰 무효화 버전 |
 | `tb_role_mapping` | 역할 매핑 | 사용자·역할·사이트 매핑 |
 | `tb_vote` | 투표 | 게시글·댓글에 대한 찬성/반대 상태 |
-| `tb_permission` | 권한 (DROP 예정) | 옛 ACL 권한 비트마스크. 코드에서 사용하지 않음 |
+| `tb_permission` | 권한 (사용 중단, 이름 변경 예정) | 옛 ACL 권한 비트마스크. 코드에서 사용하지 않음. `tb_permission_deprecated_20261210`으로 이름 변경 예정 |
 | `tb_view` | 조회 기록 | 게시글 조회 이벤트 |
 | `tb_event` | 캘린더 이벤트 | 일정 게시글의 캘린더 정보 |
 | `tb_event_attendees` | 이벤트 참석자 | RFC 일정 참석자 정보 |
@@ -90,9 +90,10 @@
 - FK: `user_id → tb_user`, `role_id → tb_role`, `site_id → tb_site`
 - 인덱스: `(role_id)`, `(user_id, site_id)` 및 `(user_id, site_id, role_id)` 고유 인덱스 `uq_tb_role_mapping_user_site_role`. 고유 인덱스 적용은 사용자로부터 확인받았으며, 환경별 실제 상태는 별도 확인한다. 세 FK 컬럼은 현재 NULL을 허용하므로 NULL 포함 행은 일반 고유 인덱스만으로 완전히 제한되지 않는다.
 
-#### `tb_permission` — 권한 (DROP 예정)
+#### `tb_permission` — 권한 (사용 중단, 이름 변경 예정)
 
 - 옛 ACL 권한 테이블입니다. #196에서 엔티티와 API를 제거했으며 서버는 이 테이블을 읽지 않습니다. 카테고리 권한은 `tb_category_authority`를 사용합니다.
+- #196 배포 후 데이터를 보존한 채 `tb_permission_deprecated_20261210`(기본키 `tb_permission_deprecated_20261210_pkey`)으로 이름을 바꿉니다. 삭제는 보존 기간 후 별도로 결정합니다. DDL: `docs/sql/permission-deprecate.sql`
 - PK: `id`
 - `role_id`, `target_id`, `mask`
 - `mask`는 ACL 권한 비트마스크입니다.
@@ -309,7 +310,7 @@ tb_site
 tb_article ── tb_event ── tb_event_attendees / tb_event_attendee
 tb_journal ── tb_journal_descriptions / tb_journal_description
 
-tb_menu ── tb_menu_role ── tb_role ── tb_permission (DROP 예정)
+tb_menu ── tb_menu_role ── tb_role ── tb_permission (사용 중단, 이름 변경 예정)
 tb_code ── tb_code
 tb_vote ── reference_id ── tb_article 또는 tb_reply
 tb_attachment ── reference_id ── 게시글 등 연결 대상
