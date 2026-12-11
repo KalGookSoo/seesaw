@@ -80,7 +80,7 @@
 | 구분선 | `ssDivider` | `<div class="ss-block ss-divider ss-divider--{solid\|dashed} ss-space--{sm\|md\|lg}"><hr></div>` |
 | 표 | `ssTable` | `<div class="ss-block ss-table"><table><tbody><tr><th><p>…</p></th>…</tr></tbody></table></div>` (셀 병합 없음) |
 | 동영상(2단계) | `ssVideo` | `<div class="ss-block ss-video" data-block="video" data-provider="youtube" data-video-id="{11자 ID}"><a class="ss-video-link" href="https://www.youtube.com/watch?v=ID"><img src="https://i.ytimg.com/vi/ID/hqdefault.jpg" alt></a></div>` |
-| 전환효과 이미지(3단계) | `ssSlide` | `<div class="ss-block ss-slide" data-block="slide" data-autoplay="true\|false" [data-viewer="true"]><div class="ss-slide-track"><figure class="ss-slide-item"><img></figure>…</div></div>` |
+| 전환효과 이미지(3단계) | `ssSlide` | `<div class="ss-block ss-slide" data-block="slide" data-autoplay="true\|false"><div class="ss-slide-track"><figure class="ss-slide-item"><img></figure>…</div></div>` |
 | 지도(3단계) | `ssMap` | `<div class="ss-block ss-map" data-block="map" data-lat data-lng data-name data-address><a class="ss-map-link" href="https://map.naver.com/…"><strong class="ss-map-name">…</strong><span class="ss-map-address">…</span></a></div>` |
 
 스크립트가 없을 때: 동영상은 썸네일 링크, 슬라이드는 가로 스크롤(scroll-snap), 지도는 지도 서비스 링크로 보인다. 웹앱은 `data-block`을 찾아 임베드 플레이어, 자동 넘김 슬라이더, 지도 컴포넌트로 바꾸고 `data-viewer="true"` 이미지는 클릭 시 라이트박스로 연다.
@@ -92,16 +92,3 @@
 - 링크 프로토콜: http, https, mailto, tel, 사이트 상대 경로. 이미지: http, https, 사이트 상대 경로
 - 제거: script, iframe, style 태그, `on*` 이벤트 속성, 인라인 style, 그 밖의 data-*
 - 외부 링크에는 `rel="noopener noreferrer"`를 붙인다.
-
-## 웹앱 렌더링
-
-| 웹앱 | 경로 | 비고 |
-|---|---|---|
-| seesaw-web-v2 | `/articles?categoryType=STATIC_CONTENT&categoryId=…` | 카테고리에 정적 페이지를 연결했고 게시 상태면 게시본, 아니면 기존 게시글 화면. 본문을 sanitize-html로 한 번 더 정제 |
-| review | `/pages/{slug}` | 사이트 도메인(`SITE_DOMAIN`)으로 사이트를 찾고 slug로 조회. 이미지는 `app/api/attachments/[id]` 프록시 |
-| fitness | `/pages/{slug}` | review와 같음 |
-
-- 공통 파일 `static-page.css`(ss-blocks v1)와 `enhance-static-page.ts`(동영상 재생, 크게 보기, 슬라이드, 지도)는 네 저장소에 같은 내용으로 복사해 둔다. 고칠 때 함께 맞춘다.
-- 색은 각 웹앱이 `--ss-*` 변수를 테마에 맞게 덮어쓴다(web-v2 `ss-page--editorial`, fitness `ss-page--theme`, review `.static-page .ss-page`).
-- 지도: 웹앱에 `NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID`가 있으면 네이버 지도를 그리고, 없으면 지도 서비스 링크 카드만 보인다.
-- 콘솔 지도 블록의 주소 검색은 `VITE_NAVER_MAPS_CLIENT_ID`(네이버 지도 JS geocoder, 콘솔 도메인을 NCP에 등록해야 함)가 있을 때만 켜지고, 없으면 위도·경도를 직접 입력한다.
