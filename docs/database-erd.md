@@ -123,7 +123,7 @@
 - FK: `parent_id → tb_category`, `site_id → tb_site`
 - `name`, `description`, `sequence`
 - 노출 설정: `exposed`, `site_exposed`, `site_exposed_order`
-- `type`: `NONE`, `STATIC_CONTENT`, `BOARD`, `QNA`, `SCHEDULE`, `STORE`, `BUSINESS`
+- `type`: `NONE`, `STATIC_CONTENT`, `BOARD`, `QNA`, `SCHEDULE`, `STORE`
 - 인덱스: `(parent_id)`, `(site_id)`
 
 #### `tb_category_authority` — 카테고리 이용 권한
