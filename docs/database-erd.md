@@ -33,6 +33,7 @@
 | `tb_notification_subscription` | 게시판 알림 구독 | 카테고리별 새 글 구독 |
 | `tb_notification_delivery` | 알림 전달 기록 | 인앱·웹 푸시·이메일 전달 상태 |
 | `tb_web_push_subscription` | 웹 푸시 구독 | 사이트·계정별 브라우저 푸시 구독 |
+| `tb_helpdesk_ticket` | 문의·신고 | 1:1 문의·신고·비즈니스 문의 접수 내역 |
 | `tb_reply` | 댓글 | 게시글 댓글과 대댓글 |
 | `tb_user` | 계정 | 사용자 계정 |
 | `tb_system_administrator` | 시스템 관리자 | 사이트에 종속되지 않는 전역 최고관리자 계정 |
@@ -197,6 +198,16 @@
 - 인덱스: `(reference_id, approved)`
 - UNIQUE: `(created_by, reference_id)`
 - `reference_id`는 게시글 또는 댓글을 가리키며, 현재 DDL에는 대상 테이블 외래키가 없습니다.
+
+#### `tb_helpdesk_ticket` — 문의·신고
+
+- PK: `id`
+- FK: `site_id → tb_site`(비즈니스 문의는 `NULL`, 사이트 삭제 시 `SET NULL`)
+- 유형: `INQUIRY`(1:1 문의), `REPORT`(신고), `BUSINESS`(비즈니스 문의)
+- 접수 내용: `title`(신고는 사유), `content`, `author_name`, `reply_email`(접수 시점 주소)
+- 첨부파일: `tb_attachment.reference_id`에 `id`를 저장합니다.
+- 인덱스: `(site_id, created_date)`, `(type, created_date)`
+- 답변과 처리 상태는 저장하지 않습니다.
 
 ### 4. Notification
 
